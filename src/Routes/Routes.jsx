@@ -42,7 +42,7 @@ const Routes = () => {
   if (loading) {
     return (
       <View style={{ flex: 1, justifyContent: "center", alignItems: "center" }}>
-        <ActivityIndicator size={"large"} color="#EF5625" />
+        <ActivityIndicator size={"large"} color="#F68E49" />
       </View>
     );
   }
