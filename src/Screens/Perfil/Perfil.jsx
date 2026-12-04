@@ -141,15 +141,6 @@ const Perfil = ({ route }) => {
         }, 3000);
     }
 
-    // function onDadosAlteradoComSucesso() {
-    //     alterarDados()
-    //     setEditarVisivel(false)
-    //     setPopUpSucesso(true);
-    //     setTimeout(() => {
-    //         setPopUpSucesso(false);
-    //     }, 3000);
-    // }
-
     const logout = async () => {
         try {
             await supabase.auth.signOut();
