@@ -11,8 +11,6 @@ import ConfirmacaoPopUp from "../ConfirmPopUp/ConfirmacaoPopUp"
 function LerAnotacao({ visivel, title, note, aoFechar, aoExcluir, aoSalvar }) {
 
     const [titulo, setTitulo] = useState(title);
-
-
     const [anotacoes, setAnotacoes] = useState(note);
     const [aviso, setAviso] = useState(false);
 

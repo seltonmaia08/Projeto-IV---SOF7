@@ -1,13 +1,12 @@
 import { View, StyleSheet, TouchableOpacity } from 'react-native';
 import { ChevronLeft } from 'lucide-react-native';
 import { useNavigation } from '@react-navigation/native';
-import { useState } from "react";
 
 import CustomText from '../../Components/Text/CustomText';
 
 function Planos({route}) {
 
-    const {nomeUsuario, emailUsuario, planoPago, sucesso} = route.params;
+    const {nomeUsuario, emailUsuario, planoPago} = route.params;
     
     const navegacao = useNavigation();
 

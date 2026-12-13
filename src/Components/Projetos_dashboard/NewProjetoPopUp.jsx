@@ -1,95 +1,109 @@
 import { Copy, Check } from 'lucide-react-native';
 import { useState, useEffect } from 'react';
-import { Text, View, StyleSheet, TextInput, Modal, TouchableOpacity, ActivityIndicator } from 'react-native';
+import { Text, View, StyleSheet, TextInput, Modal, TouchableOpacity, ActivityIndicator } from 'react-native'; 
+// ActivityIndicator renderiza uma rodinha de carregamento
 import { BlurView } from "expo-blur";
-import * as Clipboard from 'expo-clipboard';
+import * as Clipboard from 'expo-clipboard'; // todos as exportações do módulo expo-clipboard
+// são armazenadas no objeto "Clipboard".
 
 import GetInGreen_button from './GetInGreen_button';
 import GetOut_button from './GetOut_button';
 import CustomText from '../Text/CustomText';
 import AlertaGeral from '../Alerta/AlertaGeral';
 
-// import's backend
+// import de back-end para vincular o usuário ao projeto criado
 import { projectService, projectMemberService } from '../../Services/api';
+// import de contexto para autenticação, que entrega os dados do usuário logado;
 import { useAuth } from '../../Context/AuthContext';
 
 
 const NewProjetoPopUp = ({ visivel, aoFechar, aoCriarProjeto }) => {
 
-    const { user } = useAuth();
-    const [projectName, setProjectName] = useState();
+    const { user } = useAuth(); // variável user retirada do contexto de autenticação para saber quem é o usuário logado
+    const [projectName, setProjectName] = useState(); // variáveis de alteração visível
     const [producer, setProducer] = useState();
-    const [codRandom, setCodRandom] = useState();
-    const [copiado, setCopiado] = useState(false);
-    const [loading, setLoading] = useState(false);
+    const [codRandom, setCodRandom] = useState();   // o código deve ser alterado sempre que o popUp se abrir
+    const [copiado, setCopiado] = useState(false);  // serve para trocar o ícone dentro do botão de copiar código
+    const [loading, setLoading] = useState(false);  // trocar o botão de criar por uma interface de loading
+    // evita cliques repetidos e a criação de mais de um projeto
 
     useEffect(
         () => {
-            if (visivel) {
-                setCodRandom(gerarAleatório());
-                setCopiado(false);
+            if (visivel) { // toda vez que o modal abrir
+                setCodRandom(gerarAleatório()); // troca o código aleatório
+                setCopiado(false); // copiado vira false caso a pessoa não espere
+                // o tempo de redefinição da variável ao copiar e feche o modal;
             }
         }, [visivel]
     );
 
     const gerarAleatório = () => {
-        const caracteres = "ABCDEFGHIJKLMNOPQRSTUVWXYZ1234567890";
-        let resultado = "";
-        for (let i = 0; i < 8; i++) {
+        const caracteres = "ABCDEFGHIJKLMNOPQRSTUVWXYZ1234567890"; // string de caracteres
+        let resultado = ""; // variável que é retornada pela função
+        for (let i = 0; i < 8; i++) { // 8 sorteios de caracteres da string
             resultado += caracteres.charAt(Math.floor(Math.random() * caracteres.length));
+            // charAt retorna a string na posição x
+            // Math.floor arredonda para baixo (4.8 fica 4);
+            // Math.random gera um número aleatório entre 0 e 1 (com zero incluído e 1 excluído);
+            // multiplica-se pelo número de caracteres da string para que resulte num número entre 0 e 35
+            // (pois são 36 caracteres no total, e a posição começa em zero)
         }
         return resultado;
     };
 
-    const copiarParaClipboard = async () => {
-        if (codRandom) {
-            await Clipboard.setStringAsync(codRandom);
-            setCopiado(true);
-            setTimeout(() => { setCopiado(false); }, 2000);
+    const copiarParaClipboard = async () => { // assíncrona por causa da função de escrita
+        if (codRandom) { // se houver código
+            await Clipboard.setStringAsync(codRandom); // retorno de promessa (pois escrever na área de transferência é assíncrono),
+            // copia o código para a área de transferência do dispositivo
+            setCopiado(true); // copiado vira true, altera o ícone lá em baixo
+            setTimeout(() => { setCopiado(false); }, 2000); // copiado vira false depois de 2s, altera o ícone lá em baixo
         }
     };
 
-    const handleCriar = async () => {
-        if (!projectName || !producer) return;
+    const handleCriar = async () => { // chamadas ao backend são assíncronas
+        if (!projectName || !producer) return; // se não houver nome de projeto ou produtora, retorne
 
-        try {
-            setLoading(true);
-            // 1. Cria o projeto incluindo o idUser do criador
-            const novoProjeto = await projectService.create({
-                projectName: projectName,
-                producer: producer,
-                linkInvitation: codRandom,
-                idUser: user?.id
+        try { 
+            setLoading(true); // estado de carregando fica ativo;
+            
+            const novoProjeto = await projectService.create({ // criação de um projeto no backend, passando as variáveis
+                projectName: projectName, // nome do projeto
+                producer: producer, // nome da produtora
+                linkInvitation: codRandom, // código para acesso ao projeto
+                idUser: user?.id // verificação e incorporação do ID do usuário atual
             });
 
-            // 2. Adiciona o criador como membro do projeto com cargo "Proprietário"
-            if (novoProjeto?.idProject && user?.id) {
-                try {
+            
+            if (novoProjeto?.idProject && user?.id) { // se o projeto foi criado e existe um idProject e um user.id
+                try { // tente registrar na tabela de membros um projeto relacionando id com cargo do usuário
                     await projectMemberService.create({
                         idProject: novoProjeto.idProject,
                         idUser: user.id,
                         cargo: "Proprietário"
                     });
-                } catch (memberErr) {
+                } catch (memberErr) { // se der erro, retorne um aviso
                     console.warn('Aviso ao registrar criador em ProjectMember:', memberErr);
                 }
             }
 
-            aoCriarProjeto(novoProjeto);
-        } catch (error) {
+            aoCriarProjeto(novoProjeto); // passo o projeto por props para que, no dashboard, acione
+            // a função de adicionarProjeto, que atualiza a aplicação e sincroniza ela com o banco de dados
+
+        } catch (error) { // se der erro, escreva no terminal
             console.error('Erro ao criar projeto:', error);
             AlertaGeral.alert('Erro', 'Não foi possível criar o projeto. Tente novamente.');
-        } finally {
+            // alerta visual para o usuário
+        } finally { // execução feita sempre, dando certo ou dando errado, para setar a variável loading para false
             setLoading(false);
         }
 
-        handleCancelar();
+        handleCancelar(); // fechar o pop up limpando os inputs. Fecha o modal mesmo se houver algum erro.
     };
 
     const handleCancelar = () => {
-        setProjectName("");
-        setProducer("");
-        aoFechar();
+        setProjectName(""); // apaga o nome digitado
+        setProducer(""); // apaga o produtor digitado
+        aoFechar(); // executa ao fechar, que seta a variável como false por fora e fecha o modal
     };
 
     return (
@@ -97,9 +111,9 @@ const NewProjetoPopUp = ({ visivel, aoFechar, aoCriarProjeto }) => {
             visible={visivel}
             transparent={true}
             animationType='fade'
-            onRequestClose={aoFechar}
+            onRequestClose={handleCancelar}
         >
-            <BlurView style={styles.overlay} intensity={40} tint='dark'>
+            <BlurView style={styles.overlay} intensity={40} tint='dark'> {/*tint dark = tonalidade do efeito*/}
                 <View style={styles.popUp}>
                     <CustomText style={styles.criar}>Criar Projeto</CustomText>
 
@@ -142,11 +156,11 @@ const NewProjetoPopUp = ({ visivel, aoFechar, aoCriarProjeto }) => {
                         </TouchableOpacity>
 
                         <TouchableOpacity activeOpacity={0.5} onPress={handleCriar} disabled={loading}>
-                            {loading ? (
+                            {loading ? ( // se for true, desabilita o touchable e faz aparecer a rodinha de loading
                                 <View style={styles.loadingContainer}>
                                     <ActivityIndicator size="small" color="#DAD0B7" />
                                 </View>
-                            ) : (
+                            ) : ( // se for false, pode criar
                                 <GetInGreen_button acao="CRIAR" />
                             )}
                         </TouchableOpacity>
