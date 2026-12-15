@@ -1,11 +1,6 @@
 import { BaseServices } from "./BaseServices";
 import { supabase } from "../Utils/Supabase";
 
-export const callService = BaseServices('Call');
-export const continuityService = BaseServices('Continuity');
-export const departmentService = BaseServices('Department');
-export const notesService = BaseServices('Notes');
-
 export const projectService = {
     ...BaseServices('Project'),
     async delete(id) {
@@ -40,6 +35,10 @@ export const projectService = {
     }
 };
 
+export const callService = BaseServices('Call');
+export const continuityService = BaseServices('Continuity');
+export const departmentService = BaseServices('Department');
+export const notesService = BaseServices('Notes');
 export const projectMemberService = BaseServices('ProjectMember');
 export const reminderService = BaseServices('Reminder');
 export const scenesListService = BaseServices('ScenesList');

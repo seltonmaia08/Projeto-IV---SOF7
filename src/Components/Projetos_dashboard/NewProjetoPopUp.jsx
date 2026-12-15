@@ -97,7 +97,7 @@ const NewProjetoPopUp = ({ visivel, aoFechar, aoCriarProjeto }) => {
             visible={visivel}
             transparent={true}
             animationType='fade'
-            onRequestClose={aoFechar}
+            onRequestClose={handleCancelar}
         >
             <BlurView style={styles.overlay} intensity={40} tint='dark'>
                 <View style={styles.popUp}>
